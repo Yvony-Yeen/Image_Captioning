@@ -1,0 +1,9 @@
+Raw pairs: 2000
+After dropping missing: 2000
+After length filter (3-40 words): 1999
+After de-duplication: 1999
+After image validation: 1999 (0 bad images)
+Unique images: 400
+Caption words: mean 12.2, min 4, max 38
+Split (pairs): train=1599, test=200, val=200
+Split (images): train=320, test=40, val=40

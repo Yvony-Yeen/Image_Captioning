@@ -1,0 +1,29 @@
+# environment / IDE
+.venv/
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+~$*
+.~lock.*#
+
+# dataset: never commit images or caption data (licence unverified, regenerable)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/processed/cleaning_report.txt
+
+# outputs: keep small result files, ignore large regenerable arrays
+outputs/*
+!outputs/.gitkeep
+!outputs/sample_tests.png
+!outputs/sample_results.csv
+!outputs/retrieval_metrics.csv
+!outputs/token_stats.txt
+*.npy
+*.pt
+*.pth
+*.safetensors
