@@ -9,6 +9,9 @@ __pycache__/
 ~$*
 .~lock.*#
 
+# reports, proposal, assignment handout: kept locally, not in the code repo
+docs/
+
 # dataset: never commit images or caption data (licence unverified, regenerable)
 data/raw/*
 data/processed/*
@@ -16,14 +19,16 @@ data/processed/*
 !data/processed/.gitkeep
 !data/processed/cleaning_report.txt
 
-# outputs: keep small result files, ignore large regenerable arrays
+# outputs: keep small result files + the generated gallery, ignore large regenerable arrays
 outputs/*
 !outputs/.gitkeep
-!outputs/sample_tests.png
-!outputs/sample_results.csv
 !outputs/retrieval_metrics.csv
-!outputs/token_stats.txt
+!outputs/text_token_stats.txt
+!outputs/generation_log.csv
+!outputs/prompt_to_image_samples.png
+!outputs/generated/
 *.npy
 *.pt
 *.pth
+*.ckpt
 *.safetensors

@@ -1,4 +1,4 @@
-protocol,n_images,n_captions,R@1,R@5,R@10,median_rank,chance_R@1
-full (all splits),400,1999,0.89,0.985,0.993,1.0,0.0025
-test (held-out gallery),40,200,1.0,1.0,1.0,1.0,0.025
-val (held-out gallery),40,200,1.0,1.0,1.0,1.0,0.025
+protocol,n_captions,n_images,R@1,R@5,R@10,median_rank,chance_R@1
+full (all splits),1999,400,0.716,0.93,0.964,1.0,0.0025
+test (held-out gallery),200,40,0.935,0.995,1.0,1.0,0.025
+val (held-out gallery),200,40,0.945,0.995,0.995,1.0,0.025

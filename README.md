@@ -1,55 +1,71 @@
-# Image Captioning with CLIP + GPT-2 (Milestone 1)
+# From Words to Worlds — Text-to-Image Generation with CLIP + Stable Diffusion
 
-Milestone 1 builds a reproducible data and feature pipeline: a Flickr30k subset (400 images from the official train split, 1,999 clean image–caption pairs), CLIP ViT-B/32 image embeddings, GPT-2 caption tokenization, and a zero-shot retrieval sanity check.
+IE 7615 Deep Learning for AI, generative project. A Transformer text encoder (CLIP) conditions a diffusion model (Stable Diffusion v1.5) to generate images from captions.
 
-> **Milestone 1 does not generate captions.** The "five sample tests" show CLIP *retrieval*, which ranks existing human-written captions. Caption generation (CLIP → mapping network → GPT-2) is Milestone 2.
+**Milestone 1 (project setup & dataset preparation)** covers the following:
+- A verified Flickr30k subset of 400 images from the official train split and 1,999 clean caption–image pairs.
+- Images normalized and resized to 512×512.
+- A text→embedding pipeline that uses Stable Diffusion's own CLIP text encoder.
+- An embedding sanity check.
+- Five prompt→image test runs with pretrained Stable Diffusion.
+
+Nothing is trained or fine-tuned yet.
+
+## Milestone status
+| Requirement (Milestone 1) | Where |
+|---|---|
+| Choose dataset; clean & preprocess 1k–5k pairs | `src/download_dataset.py`, `src/preprocess.py`, `src/verify_data.py` |
+| Normalize & resize images | `src/image_preprocess.py` (512×512 center crop, [-1, 1]) |
+| Environment: PyTorch + Diffusers + CLIP | `requirements.txt`, `src/check_environment.py` |
+| Baseline notebook: text → embedding | `notebooks/baseline.ipynb`, `src/text_encoder.py` |
+| 5 sample prompt→image test runs | `src/generate_samples.py` → `outputs/prompt_to_image_samples.png`, `outputs/generated/`, `outputs/generation_log.csv` |
+| GitHub repo initialized | this repository |
 
 ## Results at a glance
 | | |
 |---|---|
-| Data | Flickr30k: 2,000 raw → **1,999 clean pairs**, **400 images**; split 320 / 40 / 40 images (grouped by image, no leakage) |
-| CLIP embeddings | 400 × 512, L2-normalized |
-| GPT-2 tokens | 1,999 × 24 (`input_ids`, `attention_mask`, `labels`); 1,999/1,999 round-trip exactly |
-| Zero-shot retrieval (full subset, 1,999-caption gallery) | R@1 0.890 · R@5 0.985 · R@10 0.993 (chance R@1 0.0025) |
+| Data | Flickr30k: 2,000 raw → **1,999 clean pairs**, **400 images**. Split 320 / 40 / 40 images, grouped by image (no leakage) |
+| Images | 400 × 3 × 512 × 512 in [-1, 1] (center crop + Lanczos; originals are ≤ 500 px, so this is a mild upscale) |
+| Text conditioning | CLIP ViT-L/14 text encoder from SD v1.5: `[77, 768]` per caption. No caption exceeds 77 tokens |
+| Sanity check (CLIP ViT-B/32, text→image, 1,999 captions vs 400 images) | R@1 0.716 · R@5 0.930 · R@10 0.964 (chance R@1 0.0025) |
+| Prompt→image | 5 test-split captions → SD v1.5: 30 steps, guidance 7.5, 512×512, fixed seeds. CLIPScore logged |
 
-The retrieval numbers come from **frozen, pretrained CLIP**. They check that the embeddings carry meaning and are not the performance of a trained model. See `docs/project_proposal.pdf` §5.4 for held-out-gallery numbers and caveats.
+The retrieval numbers come from a **frozen, pretrained CLIP**. They check that the text embeddings carry meaning; they are not the performance of a model we trained.
 
 ## Reproduce (macOS / Linux)
 ```bash
-python3 -m venv .venv && source .venv/bin/activate     # tested with Python 3.9.6
+python3 -m venv .venv && source .venv/bin/activate     # tested with Python 3.9.6, Apple M4 (MPS)
 pip install -r requirements.txt
 python src/check_environment.py                         # versions + imports
 python src/download_dataset.py --pairs 2000             # Flickr30k, streams only 400 images (~25 MB)
-python src/preprocess.py                                # clean + split -> data/processed/
+python src/preprocess.py                                # clean captions + image-grouped split
+python src/image_preprocess.py                          # 512x512 center-crop resize
 python src/verify_data.py                               # must print RESULT: PASS
 jupyter lab notebooks/baseline.ipynb                    # full Milestone 1 pipeline
 ```
-Optional standalone scripts (the notebook already runs all of these): `src/image_encoder.py`, `src/caption_tokenizer.py`, `src/evaluate_retrieval.py`, `src/sample_tests.py`.
+The standalone scripts `src/text_encoder.py`, `src/clip_alignment.py` and `src/generate_samples.py` do the same work as the notebook. The first run downloads the pretrained weights: Stable Diffusion v1.5 fp16 (about 2.6 GB) and CLIP ViT-B/32 (about 0.6 GB).
 
 ## Repository layout
 ```
 src/
   check_environment.py   environment + version check
-  download_dataset.py    stream Flickr30k subset (or --dataset flickr8k) -> data/raw/manifest.csv + images
-  preprocess.py          normalize, filter, dedupe, validate, 80/10/10 split by image
-  verify_data.py         integrity checks (counts, missing/corrupt files, leakage)
-  image_encoder.py       CLIP ViT-B/32 image (and text) embeddings
-  caption_tokenizer.py   GPT-2 tokenization with EOS, padding, loss mask
-  evaluate_retrieval.py  zero-shot Recall@K (self-tested, two implementations)
-  sample_tests.py        five-image retrieval figure + table
-notebooks/baseline.ipynb end-to-end baseline (saved with outputs)
-docs/                    project_proposal.md / .pdf, figures/, proposal.css
-outputs/                 sample_tests.png, sample_results.csv, retrieval_metrics.csv, token_stats.txt
-                         (+ regenerable, git-ignored: clip_image_embeddings.npy, clip_image_ids.csv, caption_tokens.pt)
+  download_dataset.py    stream Flickr30k subset (or --dataset flickr8k) -> data/raw/
+  preprocess.py          caption normalization, filtering, dedupe, image validation, 80/10/10 split by image
+  image_preprocess.py    center-crop + resize to 512x512, [-1, 1] tensor conversion
+  verify_data.py         integrity checks (counts, missing/corrupt files, leakage, resized images)
+  text_encoder.py        caption -> CLIP tokens -> SD v1.5 text-encoder embeddings [77, 768]
+  clip_alignment.py      independent CLIP ViT-B/32: text->image Recall@K (self-tested) + CLIPScore
+  generate_samples.py    5 prompt->image runs with pretrained Stable Diffusion v1.5
+notebooks/baseline.ipynb end-to-end Milestone 1 baseline (saved with outputs)
+outputs/                 retrieval_metrics.csv, text_token_stats.txt, generation_log.csv,
+                         prompt_to_image_samples.png, generated/*.png
+                         (+ regenerable, git-ignored: text_tokens.pt, text_embeddings_pooled.npy)
 data/                    git-ignored except cleaning_report.txt
-```
-
-## Rebuilding the PDF
-```bash
-cd docs && pandoc project_proposal.md -s --self-contained --css proposal.css -o proposal.html
-# then print proposal.html to PDF (e.g. Chrome: --headless --print-to-pdf=project_proposal.pdf)
+docs/                    reports / proposal, kept locally (git-ignored)
 ```
 
 ## Notes
-* Dataset: Flickr30k (Young et al., 2014) via the Parquet export of `nlphuji/flickr30k`; only images from the official Karpathy train split are used. No license is stated on the dataset card, so verify the terms of use before sharing images publicly.
-* On macOS, NumPy 2.x with Apple Accelerate can emit spurious `RuntimeWarning`s on matmul. `evaluate_retrieval.cosine_sim` silences them and asserts that the result is finite.
+* **Dataset:** Flickr30k (Young et al., 2014), from the Parquet export of `nlphuji/flickr30k`. Only images from the official Karpathy train split are used. The dataset card states no license, so verify the terms of use before sharing images publicly.
+* **Model:** `stable-diffusion-v1-5/stable-diffusion-v1-5` (CreativeML OpenRAIL-M license), loaded with its safety checker enabled.
+* **Apple Silicon:** on MPS, generation runs in float16 with attention slicing. If an image comes out black, run `python src/generate_samples.py --fp32`.
+* **NumPy warnings:** on macOS, NumPy 2.x with Apple Accelerate can emit spurious matmul `RuntimeWarning`s. `clip_alignment.cosine_sim` silences them and asserts that the result is finite.

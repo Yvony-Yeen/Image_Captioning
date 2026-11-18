@@ -1,5 +1,7 @@
 torch>=2.2
 transformers>=4.40,<5
+diffusers>=0.30
+accelerate>=0.30
 datasets>=2.18
 numpy>=1.26
 pillow>=10

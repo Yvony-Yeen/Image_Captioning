@@ -1,4 +1,0 @@
-Captions: 1999
-Vocab size: 50257
-Tokens/caption (incl. EOS): mean 14.0, median 13, p95 24, max 45
-max_len: 24 (truncated 85 captions)

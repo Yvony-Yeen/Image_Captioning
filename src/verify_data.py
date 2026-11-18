@@ -4,6 +4,7 @@ Checks raw manifest + processed CSV: expected counts, missing fields,
 missing/corrupted image files, per-image caption counts, split leakage.
 Exits non-zero if any hard check fails.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -78,6 +79,24 @@ def main(expected_pairs=2000, expected_images=400):
         fails.append('split leakage')
     if not 1000 <= len(clean) <= 5000:
         fails.append('clean pairs outside 1k-5k')
+
+    sized = [c for c in clean.columns if re.fullmatch(r'image_\d+_path', c)]
+    for col in sized:                      # written by image_preprocess.py
+        size = int(col.split('_')[1])
+        paths = clean[col].dropna().unique()
+        wrong = []
+        for p in paths:
+            if check_image(p) != 'ok':
+                wrong.append(p)
+                continue
+            with Image.open(ROOT / p) as im:
+                if im.size != (size, size) or im.mode != 'RGB':
+                    wrong.append(p)
+        print(f'[resized] {col}: {len(paths)} files, {len(wrong)} missing/corrupt/wrong size')
+        if wrong or clean[col].isna().any() or len(paths) != clean.image_id.nunique():
+            fails.append(f'resized images ({col}) incomplete')
+    if not sized:
+        print('[resized] no resized images yet (run python src/image_preprocess.py)')
 
     print('\nRESULT:', 'PASS' if not fails else 'FAIL -> ' + '; '.join(fails))
     return 0 if not fails else 1

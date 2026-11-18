@@ -1,0 +1,5 @@
+Tokenizer: CLIP BPE from stable-diffusion-v1-5/stable-diffusion-v1-5 (context 77)
+Captions: 1999
+Tokens per caption incl. BOS/EOS: mean 14.8, median 14, max 44
+Truncated at 77: 0
+Conditioning shape per caption: [77, 768]
