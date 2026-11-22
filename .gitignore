@@ -27,6 +27,9 @@ outputs/*
 !outputs/generation_log.csv
 !outputs/prompt_to_image_samples.png
 !outputs/generated/
+!outputs/milestone2/
+outputs/milestone2/images/
+outputs/milestone2/finetune/images/
 *.npy
 *.pt
 *.pth
