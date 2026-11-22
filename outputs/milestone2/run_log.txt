@@ -1,0 +1,81 @@
+[2026-11-22 11:56:19] python 3.13.7 | torch 2.14.1+cu126 | diffusers 0.39.0 | device cuda:0 (NVIDIA GeForce RTX 4060 Laptop GPU) | dtype torch.float16 | model stable-diffusion-v1-5/stable-diffusion-v1-5
+[2026-11-22 11:56:19] 5 prompts from the test split; batch = all prompts of one setting
+[2026-11-22 11:56:19] conditioning: prompt_embeds (5, 77, 768), negative (empty prompt) (5, 77, 768)
+[2026-11-22 11:56:31] [ 1/34] guidance     pndm_n30_w1_a1                   rep 0     8.9 s/batch   1.78 s/img  flagged 0
+[2026-11-22 11:56:40] [ 1/34] guidance     pndm_n30_w1_a1                   rep 1     9.3 s/batch   1.85 s/img  flagged 0
+[2026-11-22 11:57:01] [ 2/34] guidance     pndm_n30_w3_a1                   rep 0    20.8 s/batch   4.16 s/img  flagged 0
+[2026-11-22 11:57:22] [ 2/34] guidance     pndm_n30_w3_a1                   rep 1    20.9 s/batch   4.17 s/img  flagged 0
+[2026-11-22 11:57:43] [ 3/34] guidance     pndm_n30_w5_a1                   rep 0    20.8 s/batch   4.16 s/img  flagged 0
+[2026-11-22 11:58:04] [ 3/34] guidance     pndm_n30_w5_a1                   rep 1    20.8 s/batch   4.16 s/img  flagged 0
+[2026-11-22 11:58:25] [ 4/34] guidance     pndm_n30_w7.5_a1                 rep 0    20.8 s/batch   4.15 s/img  flagged 0
+[2026-11-22 11:58:46] [ 4/34] guidance     pndm_n30_w7.5_a1                 rep 1    20.8 s/batch   4.15 s/img  flagged 0
+[2026-11-22 11:59:07] [ 5/34] guidance     pndm_n30_w10_a1                  rep 0    20.7 s/batch   4.15 s/img  flagged 0
+[2026-11-22 11:59:28] [ 5/34] guidance     pndm_n30_w10_a1                  rep 1    20.8 s/batch   4.16 s/img  flagged 0
+[2026-11-22 11:59:49] [ 6/34] guidance     pndm_n30_w15_a1                  rep 0    20.8 s/batch   4.16 s/img  flagged 0
+[2026-11-22 12:00:10] [ 6/34] guidance     pndm_n30_w15_a1                  rep 1    20.8 s/batch   4.16 s/img  flagged 0
+[2026-11-22 12:00:31] [ 7/34] guidance     pndm_n30_w20_a1                  rep 0    20.8 s/batch   4.16 s/img  flagged 0
+[2026-11-22 12:00:52] [ 7/34] guidance     pndm_n30_w20_a1                  rep 1    20.8 s/batch   4.16 s/img  flagged 0
+[2026-11-22 12:01:00] [ 8/34] sampler      pndm_n10_w7.5_a1                 rep 0     8.1 s/batch   1.62 s/img  flagged 0
+[2026-11-22 12:01:15] [ 9/34] sampler      pndm_n20_w7.5_a1                 rep 0    14.5 s/batch   2.90 s/img  flagged 0
+[2026-11-22 12:01:36] [10/34] sampler      pndm_n30_w7.5_a1                 rep 0    20.9 s/batch   4.17 s/img  flagged 0
+[2026-11-22 12:02:10] [11/34] sampler      pndm_n50_w7.5_a1                 rep 0    33.6 s/batch   6.71 s/img  flagged 0
+[2026-11-22 12:02:17] [12/34] sampler      ddim_n10_w7.5_a1                 rep 0     7.5 s/batch   1.51 s/img  flagged 0
+[2026-11-22 12:02:32] [13/34] sampler      ddim_n20_w7.5_a1                 rep 0    13.9 s/batch   2.78 s/img  flagged 0
+[2026-11-22 12:02:52] [14/34] sampler      ddim_n30_w7.5_a1                 rep 0    20.2 s/batch   4.05 s/img  flagged 0
+[2026-11-22 12:03:25] [15/34] sampler      ddim_n50_w7.5_a1                 rep 0    33.0 s/batch   6.60 s/img  flagged 0
+[2026-11-22 12:03:33] [16/34] sampler      euler_n10_w7.5_a1                rep 0     7.5 s/batch   1.50 s/img  flagged 0
+[2026-11-22 12:03:47] [17/34] sampler      euler_n20_w7.5_a1                rep 0    13.9 s/batch   2.78 s/img  flagged 0
+[2026-11-22 12:04:07] [18/34] sampler      euler_n30_w7.5_a1                rep 0    20.4 s/batch   4.07 s/img  flagged 0
+[2026-11-22 12:04:41] [19/34] sampler      euler_n50_w7.5_a1                rep 0    33.3 s/batch   6.65 s/img  flagged 0
+[2026-11-22 12:04:49] [20/34] sampler      dpmpp_2m_n10_w7.5_a1             rep 0     7.5 s/batch   1.51 s/img  flagged 0
+[2026-11-22 12:05:03] [21/34] sampler      dpmpp_2m_n20_w7.5_a1             rep 0    13.9 s/batch   2.78 s/img  flagged 0
+[2026-11-22 12:05:23] [22/34] sampler      dpmpp_2m_n30_w7.5_a1             rep 0    20.2 s/batch   4.05 s/img  flagged 0
+[2026-11-22 12:05:56] [23/34] sampler      dpmpp_2m_n50_w7.5_a1             rep 0    32.9 s/batch   6.57 s/img  flagged 0
+[2026-11-22 12:06:04] [24/34] sampler      dpmpp_2m_karras_n10_w7.5_a1      rep 0     7.4 s/batch   1.49 s/img  flagged 0
+[2026-11-22 12:06:18] [25/34] sampler      dpmpp_2m_karras_n20_w7.5_a1      rep 0    13.8 s/batch   2.76 s/img  flagged 0
+[2026-11-22 12:06:38] [26/34] sampler      dpmpp_2m_karras_n30_w7.5_a1      rep 0    20.1 s/batch   4.01 s/img  flagged 0
+[2026-11-22 12:07:11] [27/34] sampler      dpmpp_2m_karras_n50_w7.5_a1      rep 0    32.7 s/batch   6.55 s/img  flagged 0
+[2026-11-22 12:07:32] [28/34] conditioning pndm_n30_w7.5_a0                 rep 0    20.8 s/batch   4.15 s/img  flagged 0
+[2026-11-22 12:07:53] [29/34] conditioning pndm_n30_w7.5_a0.25              rep 0    20.7 s/batch   4.14 s/img  flagged 0
+[2026-11-22 12:08:14] [30/34] conditioning pndm_n30_w7.5_a0.5               rep 0    20.8 s/batch   4.16 s/img  flagged 0
+[2026-11-22 12:08:35] [31/34] conditioning pndm_n30_w7.5_a0.75              rep 0    20.8 s/batch   4.16 s/img  flagged 0
+[2026-11-22 12:08:56] [32/34] conditioning pndm_n30_w7.5_a1                 rep 0    20.8 s/batch   4.17 s/img  flagged 0
+[2026-11-22 12:09:17] [33/34] conditioning pndm_n30_w7.5_a1.25              rep 0    20.9 s/batch   4.18 s/img  flagged 0
+[2026-11-22 12:09:38] [34/34] conditioning pndm_n30_w7.5_a1.5               rep 0    20.9 s/batch   4.18 s/img  flagged 0
+[2026-11-22 12:09:38] generation done: 205 images in 13.3 min
+[2026-11-22 12:11:53] guidance     pndm_n30_w1_a1                   mean CLIPScore 27.31   1.82 s/img
+[2026-11-22 12:11:53] guidance     pndm_n30_w3_a1                   mean CLIPScore 32.44   4.17 s/img
+[2026-11-22 12:11:53] guidance     pndm_n30_w5_a1                   mean CLIPScore 33.55   4.16 s/img
+[2026-11-22 12:11:53] guidance     pndm_n30_w7.5_a1                 mean CLIPScore 33.38   4.15 s/img
+[2026-11-22 12:11:53] guidance     pndm_n30_w10_a1                  mean CLIPScore 33.64   4.15 s/img
+[2026-11-22 12:11:53] guidance     pndm_n30_w15_a1                  mean CLIPScore 34.07   4.16 s/img
+[2026-11-22 12:11:53] guidance     pndm_n30_w20_a1                  mean CLIPScore 33.87   4.16 s/img
+[2026-11-22 12:11:53] sampler      pndm_n10_w7.5_a1                 mean CLIPScore 30.37   1.62 s/img
+[2026-11-22 12:11:53] sampler      pndm_n20_w7.5_a1                 mean CLIPScore 34.26   2.90 s/img
+[2026-11-22 12:11:53] sampler      pndm_n30_w7.5_a1                 mean CLIPScore 33.80   4.17 s/img
+[2026-11-22 12:11:53] sampler      pndm_n50_w7.5_a1                 mean CLIPScore 33.54   6.71 s/img
+[2026-11-22 12:11:53] sampler      ddim_n10_w7.5_a1                 mean CLIPScore 31.31   1.51 s/img
+[2026-11-22 12:11:53] sampler      ddim_n20_w7.5_a1                 mean CLIPScore 33.27   2.78 s/img
+[2026-11-22 12:11:53] sampler      ddim_n30_w7.5_a1                 mean CLIPScore 34.10   4.05 s/img
+[2026-11-22 12:11:53] sampler      ddim_n50_w7.5_a1                 mean CLIPScore 33.79   6.60 s/img
+[2026-11-22 12:11:53] sampler      euler_n10_w7.5_a1                mean CLIPScore 33.12   1.50 s/img
+[2026-11-22 12:11:53] sampler      euler_n20_w7.5_a1                mean CLIPScore 33.39   2.79 s/img
+[2026-11-22 12:11:53] sampler      euler_n30_w7.5_a1                mean CLIPScore 33.46   4.07 s/img
+[2026-11-22 12:11:53] sampler      euler_n50_w7.5_a1                mean CLIPScore 33.80   6.65 s/img
+[2026-11-22 12:11:53] sampler      dpmpp_2m_n10_w7.5_a1             mean CLIPScore 32.44   1.51 s/img
+[2026-11-22 12:11:53] sampler      dpmpp_2m_n20_w7.5_a1             mean CLIPScore 33.96   2.78 s/img
+[2026-11-22 12:11:53] sampler      dpmpp_2m_n30_w7.5_a1             mean CLIPScore 34.10   4.05 s/img
+[2026-11-22 12:11:53] sampler      dpmpp_2m_n50_w7.5_a1             mean CLIPScore 34.00   6.57 s/img
+[2026-11-22 12:11:53] sampler      dpmpp_2m_karras_n10_w7.5_a1      mean CLIPScore 33.51   1.49 s/img
+[2026-11-22 12:11:53] sampler      dpmpp_2m_karras_n20_w7.5_a1      mean CLIPScore 33.45   2.76 s/img
+[2026-11-22 12:11:53] sampler      dpmpp_2m_karras_n30_w7.5_a1      mean CLIPScore 33.94   4.01 s/img
+[2026-11-22 12:11:53] sampler      dpmpp_2m_karras_n50_w7.5_a1      mean CLIPScore 33.79   6.55 s/img
+[2026-11-22 12:11:53] conditioning pndm_n30_w7.5_a0                 mean CLIPScore 14.80   4.15 s/img
+[2026-11-22 12:11:53] conditioning pndm_n30_w7.5_a0.25              mean CLIPScore 18.64   4.14 s/img
+[2026-11-22 12:11:53] conditioning pndm_n30_w7.5_a0.5               mean CLIPScore 22.80   4.16 s/img
+[2026-11-22 12:11:53] conditioning pndm_n30_w7.5_a0.75              mean CLIPScore 29.35   4.16 s/img
+[2026-11-22 12:11:53] conditioning pndm_n30_w7.5_a1                 mean CLIPScore 33.80   4.17 s/img
+[2026-11-22 12:11:53] conditioning pndm_n30_w7.5_a1.25              mean CLIPScore 33.30   4.18 s/img
+[2026-11-22 12:11:53] conditioning pndm_n30_w7.5_a1.5               mean CLIPScore 31.73   4.18 s/img
+[2026-11-22 12:11:53] real-photo reference mean CLIPScore 33.64
+[2026-11-22 12:11:53] saved outputs\milestone2\generation_log.csv

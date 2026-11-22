@@ -9,7 +9,7 @@ IE 7615 Deep Learning for AI, generative project. A Transformer text encoder (CL
 - An embedding sanity check.
 - Five prompt→image test runs with pretrained Stable Diffusion.
 
-Nothing is trained or fine-tuned yet.
+Nothing is trained or fine-tuned in Milestone 1. For the LoRA fine-tuning, see Milestone 2 below.
 
 ## Milestone status
 | Requirement (Milestone 1) | Where |
@@ -31,6 +31,31 @@ Nothing is trained or fine-tuned yet.
 | Prompt→image | 5 test-split captions → SD v1.5: 30 steps, guidance 7.5, 512×512, fixed seeds. CLIPScore logged |
 
 The retrieval numbers come from a **frozen, pretrained CLIP**. They check that the text embeddings carry meaning; they are not the performance of a model we trained.
+
+## Milestone 2: model integration & baseline results
+`src/milestone2_experiments.py` connects the text encoder to the pretrained diffusion model and runs the parameter sweeps. Each of the 5 test prompts is encoded once with SD's CLIP ViT-L/14. The resulting `[77, 768]` `prompt_embeds` condition SD v1.5, with fixed seeds per prompt. Three sweeps, 205 images in total:
+* **Classifier-free guidance** w ∈ {1, 3, 5, 7.5, 10, 15, 20}, with 2 seeds per prompt to measure diversity
+* **Noise schedule / sampler × steps:** PNDM, DDIM, Euler, DPM++ 2M, DPM++ 2M Karras × {10, 20, 30, 50}
+* **Conditioning strength** c′ = u + a(c − u), a ∈ {0 … 1.5}
+
+| Deliverable | Where (`outputs/milestone2/`) |
+|---|---|
+| Training log (LoRA fine-tuning) | `finetune/training_log.txt`, `finetune/training_log.csv`, `finetune/training_loss.png` |
+| Generation-run log (sweeps) | `run_log.txt` (timestamped), `generation_log.csv` (one row per image: config, seed, time, CLIPScore) |
+| Early samples (10 images) | `finetune/early_samples/`: pretrained vs LoRA fine-tuned, DPM++ 2M 20 steps, w 7.5 (sweep comparison: `early_samples/`) |
+| 1-page summary of observations | `milestone2_summary.md` |
+| Tables / plots / grids | `summary_*.csv`, `plots_guidance_sampler.png`, `plot_conditioning.png`, `grid_*.jpg` |
+
+Headline: no guidance (w=1) gives a CLIPScore of 27.3, while w ≥ 5 gives about 33.5–34, on par with real photos at 33.6. Diversity falls from 0.32 to 0.19 as w goes from 1 to 10. At 20 steps, DPM++ 2M matches the 30-step baseline (34.0 vs 33.8) and is 1.5× faster.
+
+**Fine-tuning (training log).** `src/milestone2_finetune.py` trains rank-8 LoRA adapters on the UNet attention layers. That is 1.59 M parameters (0.19% of the UNet); the CLIP text encoder and the VAE stay frozen. Training uses the standard noise-prediction loss on the train split (320 images, 1,599 captions): 1,000 steps at batch 4 took 19.7 min. Validation loss goes from 0.16998 to 0.16970. On 40 test prompts, CLIPScore rises from 32.60 (pretrained) to 33.46 (fine-tuned), better on 26 of 40. Outputs are in `outputs/milestone2/finetune/`: `training_log.txt`/`.csv`, `training_loss.png`, `samples_log.csv`, and `early_samples/` (10 images, pretrained vs fine-tuned). The LoRA weights are git-ignored and regenerable.
+
+```bash
+python src/milestone2_experiments.py run       # ~13 min on an RTX 4060 Laptop GPU (fp16)
+python src/milestone2_experiments.py report    # tables, plots, grids, early samples
+python src/milestone2_finetune.py              # LoRA fine-tuning + pretrained vs fine-tuned samples, ~26 min (CUDA)
+```
+**Windows + NVIDIA:** `pip install -r requirements.txt` can install a CPU-only torch. Install the CUDA build that matches your driver, e.g. `pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126` (driver ≥ 560). Tested with Python 3.13.7.
 
 ## Reproduce (macOS / Linux)
 ```bash
@@ -56,6 +81,8 @@ src/
   text_encoder.py        caption -> CLIP tokens -> SD v1.5 text-encoder embeddings [77, 768]
   clip_alignment.py      independent CLIP ViT-B/32: text->image Recall@K (self-tested) + CLIPScore
   generate_samples.py    5 prompt->image runs with pretrained Stable Diffusion v1.5
+  milestone2_experiments.py  M2: guidance / sampler x steps / conditioning-strength sweeps + report
+  milestone2_finetune.py     M2: LoRA fine-tuning of the SD UNet on the train split + training log + samples
 notebooks/baseline.ipynb end-to-end Milestone 1 baseline (saved with outputs)
 outputs/                 retrieval_metrics.csv, text_token_stats.txt, generation_log.csv,
                          prompt_to_image_samples.png, generated/*.png

@@ -1,0 +1,21 @@
+[2026-11-22 12:24:54] torch 2.14.1+cu126 | NVIDIA GeForce RTX 4060 Laptop GPU | base model stable-diffusion-v1-5/stable-diffusion-v1-5 (fp16)
+[2026-11-22 12:25:30] data: train 1599 captions / 320 images, val 200 captions / 40 images, latents (360, 4, 64, 64)
+[2026-11-22 12:25:30] LoRA rank 8 on UNet attention: 1,594,368 trainable / 861,115,332 UNet parameters (0.19%)
+[2026-11-22 12:25:30] steps 1000 | batch 4 | lr 0.0001 (warm-up 50, cosine) | AdamW | caption dropout 0.1 | fp16 autocast + grad scaling | timesteps U[0, 1000)
+[2026-11-22 12:25:45] step     0 | val loss 0.16998  (pretrained, before fine-tuning)
+[2026-11-22 12:27:44] step   100 | train loss 0.17191 | val loss 0.16976 | lr 9.93e-05 |  103.1 s | 3.9 GB peak
+[2026-11-22 12:29:41] step   200 | train loss 0.21834 | val loss 0.16975 | lr 9.40e-05 |  221.0 s | 3.9 GB peak
+[2026-11-22 12:31:39] step   300 | train loss 0.12578 | val loss 0.16973 | lr 8.39e-05 |  338.3 s | 3.9 GB peak
+[2026-11-22 12:33:36] step   400 | train loss 0.20890 | val loss 0.16974 | lr 7.01e-05 |  455.8 s | 3.9 GB peak
+[2026-11-22 12:35:33] step   500 | train loss 0.21594 | val loss 0.16972 | lr 5.41e-05 |  573.1 s | 3.9 GB peak
+[2026-11-22 12:37:39] step   600 | train loss 0.20080 | val loss 0.16971 | lr 3.77e-05 |  698.0 s | 3.9 GB peak
+[2026-11-22 12:39:37] step   700 | train loss 0.16434 | val loss 0.16970 | lr 2.27e-05 |  816.8 s | 3.9 GB peak
+[2026-11-22 12:41:35] step   800 | train loss 0.19766 | val loss 0.16970 | lr 1.05e-05 |  934.7 s | 3.9 GB peak
+[2026-11-22 12:43:32] step   900 | train loss 0.22644 | val loss 0.16970 | lr 2.71e-06 | 1052.0 s | 3.9 GB peak
+[2026-11-22 12:45:30] step  1000 | train loss 0.14397 | val loss 0.16970 | lr 0.00e+00 | 1169.8 s | 3.9 GB peak
+[2026-11-22 12:45:30] training done: 1000 steps in 19.7 min (12.5 passes over the train images)
+[2026-11-22 12:45:30] saved LoRA weights to outputs\milestone2\finetune\lora\unet_lora.safetensors
+[2026-11-22 12:48:02] generated 40 test images with the pretrained UNet
+[2026-11-22 12:50:39] generated 40 test images with the finetuned UNet
+[2026-11-22 12:50:44] CLIPScore on 40 test prompts (dpmpp_2m, 20 steps, w 7.5): pretrained 32.60 ± 3.23 | fine-tuned 33.46 ± 3.03 | real photos 32.08
+[2026-11-22 12:50:46] saved to outputs\milestone2\finetune
