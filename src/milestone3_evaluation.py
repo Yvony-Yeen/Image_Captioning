@@ -858,7 +858,9 @@ def diversity_experiment(args, out):
         return torch.from_numpy(x / 127.5 - 1).permute(2, 0, 1)
 
     rows = []
-    for (base, idx), g in gen.groupby(['base', 'idx'], sort=False):
+    n_flag = gen.groupby(['base', 'idx']).safety_flagged.sum()
+    kept = gen[~gen.safety_flagged.astype(bool)]   # black (flagged) images would dominate pairwise distances
+    for (base, idx), g in kept.groupby(['base', 'idx'], sort=False):
         if len(g) < 2:
             continue
         e = img_emb[g.index.values]
@@ -874,7 +876,7 @@ def diversity_experiment(args, out):
                      'guidance_scale': g.guidance_scale.iloc[0], 'model': g.model.iloc[0],
                      'lpips_div': round(lp_div, 4), 'clip_div': round(clip_div, 4),
                      'clipscore_mean': round(float(g.clipscore.mean()), 2),
-                     'flagged': int(g.safety_flagged.sum())})
+                     'flagged': int(n_flag[(base, idx)])})
     per = pd.DataFrame(rows)
     per.to_csv(sub / 'diversity_per_caption.csv', index=False)
 
@@ -890,7 +892,7 @@ def diversity_experiment(args, out):
     for base in [b for b in order if b in set(per.base)]:
         d = per[per.base == base]
         summ.append({'config': base, 'guidance_scale': d.guidance_scale.iloc[0], 'model': d.model.iloc[0],
-                     'n_captions': len(d), 'lpips_div': round(d.lpips_div.mean(), 4),
+                     'n_captions': len(d), 'mean_seeds_kept': round(d.n_seeds.mean(), 2), 'lpips_div': round(d.lpips_div.mean(), 4),
                      'lpips_ci95': ci(d.lpips_div), 'clip_div': round(d.clip_div.mean(), 4),
                      'clip_ci95': ci(d.clip_div), 'clipscore_mean': round(d.clipscore_mean.mean(), 2),
                      'flagged': int(d.flagged.sum())})
