@@ -537,7 +537,8 @@ def _grid(paths, row_labels, col_labels, title, dst, cell=2.0, wrap=30):
             if c == 0:
                 ax.set_ylabel(textwrap.fill(row_labels[r], wrap), fontsize=7.5, rotation=0, ha='right', va='center')
     fig.suptitle(title, fontsize=11, fontweight='bold')
-    fig.tight_layout()
+    w, h = fig.get_size_inches()
+    fig.subplots_adjust(left=2.3 / w, right=0.99, bottom=0.2 / h, top=1 - 0.75 / h, wspace=0.05, hspace=0.08)
     fig.savefig(dst, dpi=90, pil_kwargs={'quality': 85})
     plt.close(fig)
 
@@ -885,7 +886,7 @@ def diversity_experiment(args, out):
         if not len(v):
             return np.nan, np.nan
         boot = np.random.default_rng(0).choice(v, (2000, len(v))).mean(1)
-        return round(np.percentile(boot, 2.5), 4), round(np.percentile(boot, 97.5), 4)
+        return round(float(np.percentile(boot, 2.5)), 4), round(float(np.percentile(boot, 97.5)), 4)
 
     order = [f'w{w:g}' for w in GUIDANCE] + ['finetuned']
     summ = []
