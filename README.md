@@ -57,6 +57,28 @@ python src/milestone2_finetune.py              # LoRA fine-tuning + pretrained v
 ```
 **Windows + NVIDIA:** `pip install -r requirements.txt` can install a CPU-only torch. Install the CUDA build that matches your driver, e.g. `pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126` (driver ≥ 560). Tested with Python 3.13.7.
 
+## Milestone 3: evaluation & analysis
+`src/milestone3_evaluation.py` evaluates the pipeline on all 400 captions of the 80 held-out (validation + test) images, none of which the LoRA saw. Default setting: DPM++ 2M, 20 steps, 512×512, seed = caption index, so every comparison is paired.
+* **Experiments:** guidance scale w ∈ {1, 3, 5, 7.5, 10, 15}; text embedding (last layer, penultimate layer, pooled vector only, shuffled words); pretrained vs the Milestone 2 LoRA; noise schedule (uniform, leading, Karras) × {10, 20, 30} steps; seed diversity (40 captions × 4 seeds); a safety-filter and demographic-bias audit.
+* **Metrics:** FID, KID, Inception Score and precision/recall on Inception-v3 features (torch-fidelity); CLIPScore and CLIP R@1/R@5 from an independent CLIP ViT-B/32; LPIPS and CLIP distance between seeds; paired bootstrap CIs and Wilcoxon tests.
+* **Results:** `notebooks/milestone3_evaluation.ipynb` (saved with outputs) recomputes every table and plot from the cached features.
+
+```bash
+pip install scipy torch-fidelity lpips                  # included in requirements.txt
+python src/milestone3_evaluation.py generate            # ~4,000 images, resumable (GPU)
+python src/milestone3_evaluation.py features            # Inception-v3 + CLIP features, cached
+python src/milestone3_evaluation.py report              # metrics tables, plots, grids
+python src/milestone3_evaluation.py schedule            # noise schedule x steps
+python src/milestone3_evaluation.py diversity           # seed diversity
+python src/milestone3_evaluation.py bias                # safety-filter + demographic audit
+# quick end-to-end smoke test (tiny images, separate output folder):
+python src/milestone3_evaluation.py all --n 12 --steps 4 --size 256 --out outputs/milestone3_smoke
+```
+The full run needs the LoRA weights from `python src/milestone2_finetune.py` (otherwise the fine-tuned model is skipped with a warning). Outputs go to `outputs/milestone3/` (git-ignored, about 1.6 GB of images). The main runs used one V100 and the schedule / diversity runs one H200; the SLURM job scripts are in `hpc/`.
+
+## Full pipeline, in order
+`check_environment.py` → `download_dataset.py` → `preprocess.py` → `image_preprocess.py` → `verify_data.py` → `generate_samples.py` → `milestone2_experiments.py run` / `report` → `milestone2_finetune.py` → `milestone3_evaluation.py all` (+ `schedule`, `diversity`, `bias`). All scripts are in `src/` and run from the repository root.
+
 ## Reproduce (macOS / Linux)
 ```bash
 python3 -m venv .venv && source .venv/bin/activate     # tested with Python 3.9.6, Apple M4 (MPS)
@@ -83,7 +105,11 @@ src/
   generate_samples.py    5 prompt->image runs with pretrained Stable Diffusion v1.5
   milestone2_experiments.py  M2: guidance / sampler x steps / conditioning-strength sweeps + report
   milestone2_finetune.py     M2: LoRA fine-tuning of the SD UNet on the train split + training log + samples
+  milestone3_evaluation.py   M3: FID/KID/IS/precision-recall, CLIPScore/R@k, guidance/embedding/LoRA/schedule
+                             comparisons, seed diversity, safety-filter and bias audit
 notebooks/baseline.ipynb end-to-end Milestone 1 baseline (saved with outputs)
+notebooks/milestone3_evaluation.ipynb  Milestone 3 evaluation: tables, plots, image grids (saved with outputs)
+hpc/                     SLURM scripts for the university GPU cluster (environment setup, M3 runs)
 outputs/                 retrieval_metrics.csv, text_token_stats.txt, generation_log.csv,
                          prompt_to_image_samples.png, generated/*.png
                          (+ regenerable, git-ignored: text_tokens.pt, text_embeddings_pooled.npy)
@@ -94,5 +120,5 @@ docs/                    reports / proposal, kept locally (git-ignored)
 ## Notes
 * **Dataset:** Flickr30k (Young et al., 2014), from the Parquet export of `nlphuji/flickr30k`. Only images from the official Karpathy train split are used. The dataset card states no license, so verify the terms of use before sharing images publicly.
 * **Model:** `stable-diffusion-v1-5/stable-diffusion-v1-5` (CreativeML OpenRAIL-M license), loaded with its safety checker enabled.
-* **Apple Silicon:** on MPS, generation runs in float16 with attention slicing. If an image comes out black, run `python src/generate_samples.py --fp32`.
+* **Apple Silicon:** on MPS, generation runs in float32 with attention slicing, because float16 produces NaN latents there (black images). On CUDA it runs in float16; if an image comes out black, run `python src/generate_samples.py --fp32`.
 * **NumPy warnings:** on macOS, NumPy 2.x with Apple Accelerate can emit spurious matmul `RuntimeWarning`s. `clip_alignment.cosine_sim` silences them and asserts that the result is finite.
